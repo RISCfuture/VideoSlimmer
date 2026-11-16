@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -16,6 +14,8 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7.0.1
@@ -35,6 +35,7 @@ jobs:
           swift package --allow-writing-to-directory ./docs \
             generate-documentation --target libVideoSlimmer --target VideoSlimmer \
             --enable-experimental-combined-documentation \
+            --warnings-as-errors \
             --disable-indexing \
             --transform-for-static-hosting \
             --hosting-base-path VideoSlimmer \
@@ -53,6 +54,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
